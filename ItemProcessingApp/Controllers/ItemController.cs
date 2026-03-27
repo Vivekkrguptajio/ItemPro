@@ -1,6 +1,6 @@
-﻿using System;
+using System;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
 using System.Collections.Generic;
 using System.Data;
@@ -21,12 +21,12 @@ namespace Assignment.Controllers
         public IActionResult Index()
         {
             List<object> items = new List<object>();
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqliteConnection conn = new SqliteConnection(_connectionString))
             {
                 string sql = "SELECT * FROM Items";
-                SqlCommand cmd = new SqlCommand(sql, conn);
+                SqliteCommand cmd = new SqliteCommand(sql, conn);
                 conn.Open();
-                using (SqlDataReader dr = cmd.ExecuteReader())
+                using (SqliteDataReader dr = cmd.ExecuteReader())
                 {
                     while (dr.Read())
                     {
@@ -49,10 +49,10 @@ namespace Assignment.Controllers
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(_connectionString))
+                using (SqliteConnection conn = new SqliteConnection(_connectionString))
                 {
-                    string sql = "INSERT INTO Items (Name, Weight, Status) VALUES (@Name, @Weight, 'unprocessed'); SELECT SCOPE_IDENTITY();";
-                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    string sql = "INSERT INTO Items (Name, Weight, Status) VALUES (@Name, @Weight, 'unprocessed'); SELECT last_insert_rowid();";
+                    SqliteCommand cmd = new SqliteCommand(sql, conn);
                     cmd.Parameters.AddWithValue("@Name", itemName);
                     cmd.Parameters.AddWithValue("@Weight", weight);
                     conn.Open();
@@ -72,10 +72,10 @@ namespace Assignment.Controllers
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(_connectionString))
+                using (SqliteConnection conn = new SqliteConnection(_connectionString))
                 {
                     string sql = "UPDATE Items SET Name=@Name, Weight=@Weight WHERE Id=@Id";
-                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    SqliteCommand cmd = new SqliteCommand(sql, conn);
                     cmd.Parameters.AddWithValue("@Id", id);
                     cmd.Parameters.AddWithValue("@Name", itemName);
                     cmd.Parameters.AddWithValue("@Weight", weight);
@@ -95,19 +95,19 @@ namespace Assignment.Controllers
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(_connectionString))
+                using (SqliteConnection conn = new SqliteConnection(_connectionString))
                 {
                     conn.Open();
                     // First unlink any children
                     string unlinkSql = "UPDATE Items SET ParentId=NULL WHERE ParentId=@Id";
-                    using (SqlCommand unlinkCmd = new SqlCommand(unlinkSql, conn))
+                    using (SqliteCommand unlinkCmd = new SqliteCommand(unlinkSql, conn))
                     {
                         unlinkCmd.Parameters.AddWithValue("@Id", id);
                         unlinkCmd.ExecuteNonQuery();
                     }
                     // Then delete the item
                     string sql = "DELETE FROM Items WHERE Id=@Id";
-                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    SqliteCommand cmd = new SqliteCommand(sql, conn);
                     cmd.Parameters.AddWithValue("@Id", id);
                     cmd.ExecuteNonQuery();
                 }
@@ -122,13 +122,13 @@ namespace Assignment.Controllers
         public IActionResult Search(string query)
         {
             List<object> results = new List<object>();
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqliteConnection conn = new SqliteConnection(_connectionString))
             {
                 string sql = "SELECT * FROM Items WHERE Name LIKE @Query";
-                SqlCommand cmd = new SqlCommand(sql, conn);
+                SqliteCommand cmd = new SqliteCommand(sql, conn);
                 cmd.Parameters.AddWithValue("@Query", "%" + query + "%");
                 conn.Open();
-                using (SqlDataReader dr = cmd.ExecuteReader())
+                using (SqliteDataReader dr = cmd.ExecuteReader())
                 {
                     while (dr.Read())
                     {

@@ -1,6 +1,6 @@
 using System;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.SqlClient;
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Configuration;
 using System.Collections.Generic;
 using System.Data;
@@ -30,12 +30,12 @@ namespace Assignment.Controllers
             {
                 if (childIds == null) childIds = new List<int>();
 
-                using (SqlConnection conn = new SqlConnection(_connectionString))
+                using (SqliteConnection conn = new SqliteConnection(_connectionString))
                 {
                     conn.Open();
                     // Mark parent as processed
                     string updateSql = "UPDATE Items SET Status='processed' WHERE Id=@Id";
-                    using (SqlCommand cmd = new SqlCommand(updateSql, conn))
+                    using (SqliteCommand cmd = new SqliteCommand(updateSql, conn))
                     {
                         cmd.Parameters.AddWithValue("@Id", parentId);
                         cmd.ExecuteNonQuery();
@@ -46,7 +46,7 @@ namespace Assignment.Controllers
                     foreach (var childId in childIds)
                     {
                         string linkSql = "UPDATE Items SET ParentId=@ParentId WHERE Id=@ChildId";
-                        using (SqlCommand cmd = new SqlCommand(linkSql, conn))
+                        using (SqliteCommand cmd = new SqliteCommand(linkSql, conn))
                         {
                             cmd.Parameters.AddWithValue("@ParentId", parentId);
                             cmd.Parameters.AddWithValue("@ChildId", childId);
@@ -66,12 +66,12 @@ namespace Assignment.Controllers
         public IActionResult TreeView()
         {
             List<object> treeData = new List<object>();
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqliteConnection conn = new SqliteConnection(_connectionString))
             {
                 string sql = "SELECT * FROM Items";
-                SqlCommand cmd = new SqlCommand(sql, conn);
+                SqliteCommand cmd = new SqliteCommand(sql, conn);
                 conn.Open();
-                using (SqlDataReader dr = cmd.ExecuteReader())
+                using (SqliteDataReader dr = cmd.ExecuteReader())
                 {
                     while (dr.Read())
                     {
@@ -100,16 +100,16 @@ namespace Assignment.Controllers
             try
             {
                 var processedData = new List<object>();
-                using (SqlConnection conn = new SqlConnection(_connectionString))
+                using (SqliteConnection conn = new SqliteConnection(_connectionString))
                 {
                     string sql = "SELECT * FROM Items";
-                    SqlCommand cmd = new SqlCommand(sql, conn);
+                    SqliteCommand cmd = new SqliteCommand(sql, conn);
                     conn.Open();
 
                     var parentToChildren = new Dictionary<int, List<Item>>();
                     var parents = new List<Item>();
 
-                    using (SqlDataReader dr = cmd.ExecuteReader())
+                    using (SqliteDataReader dr = cmd.ExecuteReader())
                     {
                         while (dr.Read())
                         {

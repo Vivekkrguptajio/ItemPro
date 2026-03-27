@@ -1,5 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.SqlClient;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
 
 public class AccountController : Controller
 {
@@ -20,17 +20,17 @@ public class AccountController : Controller
     {
         string connStr = _config.GetConnectionString("DefaultConnection");
 
-        using (SqlConnection conn = new SqlConnection(connStr))
+        using (SqliteConnection conn = new SqliteConnection(connStr))
         {
             conn.Open();
 
             string query = "SELECT COUNT(*) FROM Users WHERE Email=@Email AND Password=@Password";
 
-            SqlCommand cmd = new SqlCommand(query, conn);
+            SqliteCommand cmd = new SqliteCommand(query, conn);
             cmd.Parameters.AddWithValue("@Email", model.Email);
             cmd.Parameters.AddWithValue("@Password", model.Password);
 
-            int count = (int)cmd.ExecuteScalar();
+            long count = (long)cmd.ExecuteScalar();
 
             if (count > 0)
             {
